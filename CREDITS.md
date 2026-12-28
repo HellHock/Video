@@ -45,3 +45,7 @@ The rum short's source texture and lighting library uses [Poly Haven](https://po
 
 Copyright 2024 The Montserrat.Git Project Authors. [Montserrat](https://github.com/JulietaUla/Montserrat) is distributed under the SIL Open Font License 1.1.
 The [license text](plugins/ricksclips-style-shorts/skills/ricksclips-style-shorts/starter/assets/final/OFL.txt) accompanies the unmodified variable font from Google Fonts in `starter/assets/final/`. Use weight 800 for the short's ExtraBold captions. Hook has no narration or captions.
+
+## What-if style pack (v1.6.0)
+
+Everything in `styles/what-if/` is painted by its own code: no downloaded models, textures or pictures. The font is Poppins ExtraBold, copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins), SIL Open Font License 1.1; the licence text is in `styles/what-if/project/public/fonts/OFL.txt`. Details in `styles/what-if/CREDITS.md`.

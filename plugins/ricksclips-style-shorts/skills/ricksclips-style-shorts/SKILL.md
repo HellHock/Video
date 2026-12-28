@@ -1,9 +1,13 @@
 ---
 name: ricksclips-style-shorts
-description: Make vertical animated story shorts (1080x1920, 30 fps, ~60 s) in the Ricks Clips style - flat 2D card characters with bean heads inside a lit, painted 3D world - with Remotion + three.js, using a measured 8-step workflow, the 7 prompts in order, the studio recipe of our published shorts (Blender in the background), and automatic checks (still-frame meter, smooth-camera test, collision check). Use when the user wants a Ricks Clips style short, a cartoon history/story short with 2D characters in 3D, or asks to measure, build, direct, check or fix such a short.
+description: Make vertical animated story shorts (1080x1920, 30 fps, ~60 s) in the Ricks Clips style - flat 2D card characters with bean heads inside a lit, painted 3D world - with Remotion + three.js, using a measured 8-step workflow, the 7 prompts in order, the studio recipe of our published shorts (Blender in the background), and automatic checks (still-frame meter, smooth-camera test, collision check). Use when the user wants a Ricks Clips style short, a cartoon history/story short with 2D characters in 3D, or asks to measure, build, direct, check or fix such a short. Also has the horizontal (1920x1080) "what-if style": use it when the user says "what-if style", "Use the what-if style" or has a "What if you..." cartoon idea.
 ---
 
 # Ricks Clips style shorts (Remotion + three.js)
+
+## Styles
+If the user says "what-if style" or brings a "What if you..." idea, read `styles/what-if/STYLE.md` and follow only that file: its own
+project, numbers and order of work replace everything below (16:9, no subtitles, no Blender). Copy `styles/what-if/project/` to the user's folder first.
 
 You are building a short where every frame is code: the world, the characters, the acting and the camera.
 The look: flat 2D card characters (bean heads, ink outline, white luminous faces with a fixed shine) inside a
@@ -29,6 +33,10 @@ falls back to the processor (slower, same picture). Test at 540x960 first, alway
 nothing goes through anything, camera, the first three seconds. They build on each other; do one, do its quick test, then the next.
 After every fix, write the rule in NOTES.md and, if it can be measured, add a check. Finish with the gate.
 
+**The opening is graded before anything is animated.** Read `reference/OPENINGS.md` (our 31 published openings with their numbers)
+and grade the user's first sentence and the picture of second 0 with the prompt "Grade my first three seconds" in `PROMPTS.md`.
+If the opening lands below the wall, rewrite it first. Always report "Somebody laughs: yes" or "no", and flag a repeated opening device.
+
 ## What is in this folder
 | Path | What |
 |---|---|
@@ -36,6 +44,7 @@ After every fix, write the rule in NOTES.md and, if it can be measured, add a ch
 | `reference/STYLE_NUMBERS.md` | Measured targets: colour, light, framing, acting timing, camera. Use these numbers, not taste. |
 | `reference/FINAL_LOOK.md` | Reproduce TRAMO1, its afternoon light, cloth projection and shine. Check the 150 frame pairs. |
 | `reference/GATE.md` | The single gate: 27 rows a shot must pass before anyone sees it. |
+| `reference/OPENINGS.md` | The opening line of our 31 published shorts with views, stayed to watch and average percentage viewed, sorted, with "the wall" marked. Grade every new opening against it before you animate anything. |
 | `templates/` | `ONE_SHEET.md` (the shot table), `NOTES.md` (numbered list of every note), `DIRECTION.md` (how to write a gag). |
 | `starter/` | Remotion + three.js. The five-second rum opening lives in `src/opening/`. The four-second tutorial uses `puppet.ts`, `world.ts`, `assets/deck.glb`, `anim.ts`, `direction.ts` and `Shot.tsx`. |
 | `checks/still_frame.py` | Still-frame meter: how much the picture changes every 0.5 s, against the reference. |
@@ -47,6 +56,7 @@ After every fix, write the rule in NOTES.md and, if it can be measured, add a ch
 | `checks/held_pose.py` | Finds statues from a strip of stills, with the camera cancelled. |
 | `checks/pass_through.py` | Nothing goes through anything, in any Blender scene (cards against objects, frame by frame). |
 | `blender/` | Blender (pro) route: `build_shot.py` rebuilds the tutorial shot from `direction.json` and renders it in Cycles, headless. |
+| `styles/what-if/` | Horizontal "What if you..." cartoons: 12 rules, the ten prompts in order, ready cameras (`src/shots.ts`), ready moves (`src/acting.ts`: clap, hand over, crowd, copies), a framing check (`npm run check`), the school yard, the character rig and a 6-second example. |
 
 The default look is `final`. Its camera and lights follow the film. Adjust `bodyTurn` to turn the captain’s clothes. The `lampX` and `cameraAngle` controls belong to `v1`. For tutorial 4 select `v1` in Studio or append `--props=v1.json` to a render.
 

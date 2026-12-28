@@ -1,6 +1,6 @@
 {
   "name": "ricksclips-style-shorts",
-  "version": "1.4.0",
-  "description": "Make Ricks Clips style animated shorts with Claude: workflow, prompts, measured style numbers, 27-row quality gate, the 7 prompts in order, starter project, 7 checks and the studio recipe of our published shorts (Blender in the background).",
+  "version": "1.6.0",
+  "description": "Make Ricks Clips style animated shorts with Claude: workflow, prompts, measured style numbers, 27-row quality gate, the 7 prompts in order, starter project, 7 checks and the studio recipe of our published shorts (Blender in the background). New: the horizontal what-if style for \"What if you...\" cartoons.",
   "author": { "name": "WinkLore" }
 }

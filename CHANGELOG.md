@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.6.0
+
+- New style pack `styles/what-if/`: horizontal (1920x1080) "What if you..." cartoons. Paper-card characters painted to look round (hard crescent on the head, dark core in every sleeve, eyes on a sphere, no neck), inside a painted 3D school yard with a side sun and real cast shadows.
+- `STYLE.md`: 12 measured rules, the head and sleeve paint layer by layer, the colour ranges, the cut rhythm (one cut every ~1.6 s, slow push-in on ~40 % of the shots), the witness rule and the giant-shot recipe.
+- `PROMPTS.md`: the ten prompts from the video, in order.
+- `project/`: its own Remotion + three.js project. Parametric character rig (palette, hair, clothes, size), the yard and the town, ready cameras (`src/shots.ts`), ready moves (`src/acting.ts`: clap, wave, point, sit, pick up and hand over, crowd, copies), a 6-second example with a neutral character, a framing check (`npm run check`: cut heads, feet in the air, piled figures, small faces, missing shadows) and `checks/measure.py`.
+- Needs Node 20 or newer. Python is only for the optional measuring step. No Blender.
+- `SKILL.md`: a "Styles" section sends Claude to `styles/what-if/STYLE.md` when the user says "Use the what-if style".
+
+## v1.5.0
+
+- New `reference/OPENINGS.md`: the opening line of our 31 published shorts with views, stayed to watch, average percentage viewed and "somebody laughs in the first 12 s", sorted by stayed to watch, with "the wall" marked (21 shorts at 73.4 % or more, 10 at 71.8 % or less).
+- New prompt in `PROMPTS.md`, "Grade my first three seconds": before anything is animated, Claude finds the three closest openings in the table, answers four questions, reports "Somebody laughs: yes/no", flags a repeated opening device, says which side of the wall the opening predicts and rewrites it if it lands below. A short version uses your own last 10 openings instead of ours.
+- The file states its limits: it is one channel, stayed to watch does not explain the two viral shorts, and two is not a pattern.
+- `SKILL.md`: the opening is graded before anything is animated.
+
 ## v1.4.0
 
 - New `studio/` folder: the recipe our published shorts are made with, portable (Windows, macOS, Linux; no fixed paths). Puppets drawn by code, a painted world built by code, the light, fire and sparks, the card material and the double shadow, shot assembly and the render recipe (OptiX, CUDA, HIP, oneAPI, Metal or the processor, chosen automatically). One command: `python studio/studio.py forge`.

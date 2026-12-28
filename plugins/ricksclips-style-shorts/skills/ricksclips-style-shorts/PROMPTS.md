@@ -7,6 +7,9 @@ that already look right, the camera frames acting that already works, and the fi
 in them is real. Paste one, do its quick test by eye, and only then paste the next. Each one uses the pieces in `studio/`
 (the recipe our published shorts are made with; Blender works in the background, you never open it).
 
+One thing comes before all seven: the opening is graded before anything is animated. The prompt is "Grade my first three seconds",
+right after number 7. It needs only your first sentence and the picture of second 0.
+
 Before the first one:
 > Use the ricksclips-style-shorts skill. Read SKILL.md, PROMPTS.md, reference/STYLE_NUMBERS.md and reference/GATE.md first. My story is: [one paragraph].
 
@@ -64,6 +67,23 @@ Before the first one:
 > Render frames 0, 45 and 90 with studio/studio.py at 540x960 and put them above my reference frames with checks/side_by_side.py. Name every difference you see before I do.
 
 **Quick test:** look at frame 0 alone, small, as if it were the thumbnail: is something already happening? Then watch the three seconds once: if anything made you wait, it is too slow.
+
+### Grade my first three seconds (before anything is animated)
+Prompt 7 judges the three seconds when they are built. This one judges them when they are still one sentence and one picture in
+your head, so paste it **first**, before prompt 1. `reference/OPENINGS.md` has the opening line of our 31 published shorts with
+their YouTube numbers, and "the wall" between the 10 that people swiped away and the 21 they stayed for.
+
+> Before you animate anything, read reference/OPENINGS.md. My opening line is: "[the first sentence of the narration]". On screen in second 0: [who is in the picture, how close, what they are doing]. The opening lines of my last five shorts: [paste them, or write "none"].
+> 1. Find the three closest openings in the table, above and below the wall, and show each with its stayed to watch and its views.
+> 2. Grade my opening with yes or no and one short reason: (a) Is something already happening in frame 0? (b) Is a face close to the camera inside the first second? (c) Does a second person doubt, laugh at or challenge the first inside 3 seconds? A laugh is only one way to show doubt. (d) Is the opening device one I already used in my last five shorts? A repeated device counts against the opening, even if it worked before.
+> 3. Write "Somebody laughs: yes" or "Somebody laughs: no" on its own line.
+> 4. Say which side of the wall this opening predicts, with the reason in one line. If it lands below, rewrite the opening line and the picture of second 0, and say what changed.
+> Keep the answer under 120 words. Do not promise views: the wall is about who stays, not about what goes viral.
+
+If you have your own channel, your numbers are better than ours:
+> Grade my first three seconds the same way, but do not use your table. Use mine: here are my last 10 opening lines with their stayed-to-watch numbers: [one per line: opening line - stayed to watch % - views]. Sort them, find the gap (my wall), and grade this new opening against my own shorts: "[opening line]". On screen in second 0: [picture].
+
+**Quick test:** does the answer name three real shorts from the table with their numbers? Does it say "Somebody laughs: yes" or "no"? Does it say above or below the wall, with one reason? If it only says "strong hook", it did not read the file: paste the prompt again.
 
 ### After every fix
 > [Describe the mistake]. Fix it, then turn it into a rule in NOTES.md and, if it can be measured, into a check that runs on every shot.
