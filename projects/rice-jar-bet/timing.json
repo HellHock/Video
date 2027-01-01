@@ -1,0 +1,118 @@
+{
+  "title": "The Rice Jar Bet",
+  "fps": 30,
+  "audio_duration_s": 40.6,
+  "total_duration_s": 41.0,
+  "total_frames": 1230,
+  "note": "Beat timings aligned to the recorded 40.6 s voiceover. Add voice.mp3 or voice.wav in this folder for automatic muxing.",
+  "beats": [
+    {
+      "id": 1,
+      "start_s": 0.0,
+      "end_s": 4.2,
+      "start_frame": 0,
+      "end_frame": 126,
+      "text": "A merchant shoved a wooden spoon into a jar of dry rice and bet his shop it could lift forty pounds.",
+      "anchor_word": "bet / forty"
+    },
+    {
+      "id": 2,
+      "start_s": 4.2,
+      "end_s": 8.5,
+      "start_frame": 126,
+      "end_frame": 255,
+      "text": "The tax collector burst out laughing, yanked the spoon straight out, and slid the shop deed toward himself.",
+      "anchor_word": "laughing / yanked / slid"
+    },
+    {
+      "id": 3,
+      "start_s": 8.5,
+      "end_s": 10.9,
+      "start_frame": 255,
+      "end_frame": 327,
+      "text": "Your rice is cute. Your shop is mine.",
+      "anchor_word": "mine"
+    },
+    {
+      "id": 4,
+      "start_s": 10.9,
+      "end_s": 12.4,
+      "start_frame": 327,
+      "end_frame": 372,
+      "text": "The merchant didn't blink.",
+      "anchor_word": "blink"
+    },
+    {
+      "id": 5,
+      "start_s": 12.4,
+      "end_s": 17.2,
+      "start_frame": 372,
+      "end_frame": 516,
+      "text": "He tapped the jar hard on the stone table. Once. Twice. Three times.",
+      "anchor_word": "Once / Twice / Three"
+    },
+    {
+      "id": 6,
+      "start_s": 17.2,
+      "end_s": 19.6,
+      "start_frame": 516,
+      "end_frame": 588,
+      "text": "Nobody saw a single grain move.",
+      "anchor_word": "move"
+    },
+    {
+      "id": 7,
+      "start_s": 19.6,
+      "end_s": 24.8,
+      "start_frame": 588,
+      "end_frame": 744,
+      "text": "Same spoon. Same rice. He slid it back in and lifted with two fingers.",
+      "anchor_word": "Same / slid / two"
+    },
+    {
+      "id": 8,
+      "start_s": 24.8,
+      "end_s": 27.3,
+      "start_frame": 744,
+      "end_frame": 819,
+      "text": "All forty pounds rose clean into the air.",
+      "anchor_word": "clean / air"
+    },
+    {
+      "id": 9,
+      "start_s": 27.3,
+      "end_s": 30.1,
+      "start_frame": 819,
+      "end_frame": 903,
+      "text": "The collector froze. The guard dropped his spear.",
+      "anchor_word": "froze / dropped"
+    },
+    {
+      "id": 10,
+      "start_s": 30.1,
+      "end_s": 31.9,
+      "start_frame": 903,
+      "end_frame": 957,
+      "text": "No glue. No trick hook.",
+      "anchor_word": "glue"
+    },
+    {
+      "id": 11,
+      "start_s": 31.9,
+      "end_s": 36.4,
+      "start_frame": 957,
+      "end_frame": 1092,
+      "text": "Tapping shakes the air out, jamming every grain flat like bricks clamped around the spoon.",
+      "anchor_word": "bricks"
+    },
+    {
+      "id": 12,
+      "start_s": 36.4,
+      "end_s": 40.6,
+      "start_frame": 1092,
+      "end_frame": 1218,
+      "text": "The merchant pulled the deed back—smiling—still holding the jar in midair.",
+      "anchor_word": "deed / midair"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+name: Render Short (Remotion)
+
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Which project template to render"
+        type: choice
+        required: true
+        default: starter
+        options:
+          - starter
+          - what-if
+          - custom
+      custom_path:
+        description: "Relative folder path (only used when project is 'custom', e.g. my-short)"
+        type: string
+        required: false
+        default: ""
+      mode:
+        description: "Render quality (preview = half size & fast, render = full HD)"
+        type: choice
+        required: true
+        default: preview
+        options:
+          - preview
+          - render
+      props_file:
+        description: "Optional props JSON file for starter (e.g. v1.json)"
+        type: string
+        required: false
+        default: ""
+      gl_renderer:
+        description: "Headless WebGL renderer (use swangle on CPU runners)"
+        type: choice
+        required: true
+        default: swangle
+        options:
+          - swangle
+          - angle
+          - egl
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install ffmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+
+      - name: Resolve project directory
+        id: paths
+        shell: bash
+        run: |
+          SKILL_ROOT="plugins/ricksclips-style-shorts/skills/ricksclips-style-shorts"
+          case "${{ inputs.project }}" in
+            starter)
+              PROJECT_DIR="${SKILL_ROOT}/starter"
+              ;;
+            what-if)
+              PROJECT_DIR="${SKILL_ROOT}/styles/what-if/project"
+              ;;
+            custom)
+              if [ -z "${{ inputs.custom_path }}" ]; then
+                echo "Error: custom_path is required when project is 'custom'." >&2
+                exit 1
+              fi
+              PROJECT_DIR="${{ inputs.custom_path }}"
+              ;;
+          esac
+          if [ ! -d "$PROJECT_DIR" ]; then
+            echo "Error: directory '$PROJECT_DIR' does not exist." >&2
+            exit 1
+          fi
+          echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "Using project directory: $PROJECT_DIR"
+
+      - name: Install dependencies
+        working-directory: ${{ steps.paths.outputs.project_dir }}
+        run: npm ci
+
+      - name: Render video
+        working-directory: ${{ steps.paths.outputs.project_dir }}
+        shell: bash
+        run: |
+          GL="${{ inputs.gl_renderer }}"
+          PROJECT="${{ inputs.project }}"
+          MODE="${{ inputs.mode }}"
+          PROPS="${{ inputs.props_file }}"
+
+          EXTRA_ARGS=()
+          if [ -n "$PROPS" ]; then
+            EXTRA_ARGS+=("--props=${PROPS}")
+          fi
+
+          if [ "$PROJECT" = "starter" ]; then
+            if [ "$MODE" = "preview" ]; then
+              npx remotion render src/index.ts Hook out/hook_half.mp4 --scale=0.5 --gl="$GL" "${EXTRA_ARGS[@]}"
+            else
+              npx remotion render src/index.ts Hook out/hook.mp4 --gl="$GL" "${EXTRA_ARGS[@]}"
+            fi
+          elif [ "$PROJECT" = "what-if" ]; then
+            if [ "$MODE" = "preview" ]; then
+              npx remotion render src/index.ts Film out/preview.mp4 --scale=0.5 --concurrency=2 --gl="$GL" "${EXTRA_ARGS[@]}"
+            else
+              npx remotion render src/index.ts Film out/film.mp4 --concurrency=2 --crf=14 --gl="$GL" "${EXTRA_ARGS[@]}"
+            fi
+          else
+            if [ "$MODE" = "preview" ]; then
+              npm run preview -- --gl="$GL" "${EXTRA_ARGS[@]}"
+            else
+              npm run render -- --gl="$GL" "${EXTRA_ARGS[@]}"
+            fi
+          fi
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-${{ inputs.project }}-${{ inputs.mode }}
+          path: ${{ steps.paths.outputs.project_dir }}/out/
+          if-no-files-found: error
