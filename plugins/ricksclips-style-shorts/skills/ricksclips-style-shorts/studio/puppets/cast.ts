@@ -415,4 +415,83 @@ export const monaguillo: Personaje = {
 };
 
 export const rico = poderoso;
-export const TODOS: Record<string, Personaje> = { herrero, cura, rico, poderoso, herrera, viejo, vecino, mozo, campesina, molinero, monaguillo };
+
+const merchT = { ancho0: 0.62, ancho1: 0.7, alto: 0.9, n: 2.8, tuerce: 0.008 }, HtMe = merchT.alto * D;
+const merchTorso = (c: Cil): string => { const Y = HtMe; let o = "";
+  o += motas(c, -180 * r, 180 * r, 0.05 * Y, Y, 24, 15, 2.2, "#FFF8E6", 0.45);
+  o += parche(c, rect(-180 * r, 180 * r, 0.85 * Y, 1.2 * Y), "#4D4652") + raya(c, [[-180 * r, 0.85 * Y], [180 * r, 0.85 * Y]], 2.8, "#2B242E");
+  o += parche(c, gr([[-30, 0.3], [30, 0.3], [35, 0.46], [56, 0.52], [60, 1.2], [-60, 1.2], [-56, 0.52], [-35, 0.46]], Y), "#D89A3C", 2.8, "#7D5016", 8, 4);
+  o += raya(c, gr([[-26, 0.32], [-14, 0.03]], Y), 6.2, "#2B2014") + raya(c, gr([[-26, 0.32], [-14, 0.03]], Y), 3, "#A86C24");
+  o += raya(c, gr([[26, 0.32], [14, 0.03]], Y), 6.2, "#2B2014") + raya(c, gr([[26, 0.32], [14, 0.03]], Y), 3, "#A86C24");
+  o += parche(c, rect(-180 * r, 180 * r, 0.48 * Y, 0.53 * Y), "#8C5824", 2.4, "#4A2E10") + hebilla(c, 0, 0.505 * Y, 16, 13);
+  o += parche(c, gr([[-18, 0.62], [18, 0.62], [16, 0.78], [-16, 0.78]], Y), "#C4842E", 2.2, "#7D5016") + puntada(c, gr([[-15, 0.65], [15, 0.65]], Y), "#F5E2B8", 1.5);
+  o += puntada(c, gr([[-53, 0.56], [-56, 1.15]], Y), "#F5E2B8", 1.4, "3 3") + puntada(c, gr([[53, 0.56], [56, 1.15]], Y), "#F5E2B8", 1.4, "3 3");
+  o += borron(c, -22 * r, 0.68 * Y, 14, 8, "#FFFFFF", 0.35) + borron(c, 26 * r, 0.8 * Y, 11, 6, "#FFFFFF", 0.28);
+  o += pliegues(c, Y, "#7D5016", [[-38, 0.56, -34, 0.82], [36, 0.56, 32, 0.8], [150, 0.58, 154, 0.84], [210, 0.58, 206, 0.84]]);
+  o += toque(c, gr([[-18, 0.36], [-15, 0.6], [-18, 0.96]], Y), 7, "#F5CA78", 0.45);
+  return o; };
+const gorroMercader = (cx: number, ky: number) => {
+  const d = suave(qh(cx, ky, [[-0.5, -0.18], [-0.52, -0.36], [-0.32, -0.54], [0, -0.59], [0.32, -0.54], [0.52, -0.36], [0.5, -0.18], [0.22, -0.26], [0, -0.28], [-0.22, -0.26]]), true, 0.8);
+  return tocado(d, "#3B3432", "#1C1716", pincel(qh(cx, ky, [[-0.36, -0.38], [-0.12, -0.5], [0.16, -0.5]]), 6, "#6B605C", 0.75) +
+    trazo("M" + qh(cx, ky, [[-0.48, -0.21], [-0.24, -0.29], [0, -0.31], [0.24, -0.29], [0.48, -0.21]]).map((p) => f(p[0]) + " " + f(p[1])).join("L"), 0.036 * D, "#7D5016")); };
+export const merchant: Personaje = {
+  nombre: "merchant",
+  cabeza: { forma: bola("merchant", 0.018, 0.94),
+    pinta: (c, cara) => pelo(c, gr([[-180, 0.6], [-102, 0.6], [-92, 0.14], [-82, -0.1], [-66, -0.24], [66, -0.24], [82, -0.1], [92, 0.14], [102, 0.6], [180, 0.6], [180, -0.7], [-180, -0.7]], D * 0.95), "#4B3A2E", "#241A14", "#8A6D58", [1, 10]) +
+      nuca(c, "#241A14", "#8A6D58") + rasgos(c, cara, { yOjos: -0.05, yBoca: 0.18, semilla: "merchant" }),
+    encima: (c, giro) => gorroMercader(0.04 * D * Math.sin(-giro), 0.95) },
+  torso: { forma: judia(merchT, "merchant"), base: "#EFE3C8", pinta: merchTorso, sombra: "#3E2D1A", brillo: "#FFF9EA" },
+  piernas: 1.12, brazos: 0.94, arqueo: 0.02,
+};
+
+const collT = { ancho0: 0.68, ancho1: 0.78, alto: 0.92, n: 2.7, tuerce: 0.01 }, HtCo = collT.alto * D;
+const collTorso = (c: Cil): string => { const Y = HtCo; let o = "";
+  o += motas(c, -180 * r, 180 * r, 0.08 * Y, 0.88 * Y, 28, 9, 4.0, "#4E101E", 0.55) + cuadros(c, -180 * r, 180 * r, 0.08 * Y, 0.88 * Y, 16, 0, "#B85268", 1, 0.25);
+  o += parche(c, rect(-180 * r, 180 * r, 0.87 * Y, 1.2 * Y), "#2D2638") + raya(c, [[-180 * r, 0.87 * Y], [180 * r, 0.87 * Y]], 3);
+  o += raya(c, gr([[4, 0.18], [5, 0.87]], Y), 3, "#3D0A15");
+  [0.32, 0.46, 0.60, 0.72].forEach((t) => { o += metal(c, 5 * r, t * Y, 6.4); });
+  // Gold chain draped across chest
+  o += raya(c, gr([[-48, 0.22], [-22, 0.36], [4, 0.41], [32, 0.35], [52, 0.21]], Y), 8.2, "#4A2E08") +
+       raya(c, gr([[-48, 0.22], [-22, 0.36], [4, 0.41], [32, 0.35], [52, 0.21]], Y), 4.6, "#F0C44C") +
+       c.pega(4 * r, 0.42 * Y, `<circle r="11" fill="#F0C44C" stroke="#5A380C" stroke-width="2.6"/><circle cx="-2" cy="-2" r="4" fill="#FFF0A8"/>`);
+  o += parche(c, gr([[-180, -0.1], [180, -0.1], [180, 0.19], [66, 0.21], [32, 0.27], [4, 0.34], [-22, 0.27], [-58, 0.21], [-180, 0.19]], Y), "#3B2830", 3, "#1B1016", 8, 4);
+  o += parche(c, rect(-44 * r, 44 * r, 0.78 * Y, 0.88 * Y), "#2B2436", 2.6) + hebilla(c, -8 * r, 0.83 * Y, 20, 15);
+  o += toque(c, gr([[-32, 0.22], [-29, 0.42], [-31, 0.66]], Y), 7, "#D9667C", 0.42) + pliegues(c, Y, "#460C18", [[-34, 0.6, -30, 0.76], [28, 0.58, 25, 0.75]]);
+  return o; };
+export const collector: Personaje = {
+  nombre: "collector",
+  cabeza: { forma: bola("collector", 0.015, 1.0),
+    pinta: (c, cara) => pelo(c, gr([[90, 0.6], [74, 0.16], [70, -0.5], [180, -0.5], [290, -0.5], [286, 0.16], [270, 0.6]], D), "#33221C", "#180E0A", "#7A523E", [0, 1]) +
+      rasgos(c, cara, { yOjos: -0.07, semilla: "collector", kBoca: 1.45, yBoca: 0.23 }) + mostacho(c),
+    encima: (c, giro) => sombrero(giro) },
+  torso: { forma: judia(collT, "collector"), base: "#7A1E2E", pinta: collTorso, sombra: "#160A12", brillo: "#FFD0D6" },
+  piernas: 1.08, brazos: 0.9, solapa: 0.1, arqueo: 0.03,
+};
+
+const guardT = { ancho0: 0.52, ancho1: 0.58, alto: 0.96, tuerce: -0.008 }, HtGu = guardT.alto * D;
+const guardTorso = (c: Cil): string => { const Y = HtGu; let o = "";
+  o += cuadros(c, -180 * r, 180 * r, 0, Y, 36, 24, "#3A495A", 1.2, 0.3);
+  o += parche(c, rect(-180 * r, 180 * r, 0.82 * Y, 1.2 * Y), "#4A413C") + raya(c, [[-180 * r, 0.82 * Y], [180 * r, 0.82 * Y]], 3);
+  o += parche(c, rect(-180 * r, 180 * r, 0.54 * Y, 0.60 * Y), "#6B4526", 2.6, "#3A2210") + hebilla(c, 0, 0.57 * Y, 16, 13);
+  o += parche(c, gr([[-62, 0.02], [-46, 0.02], [66, 0.84], [52, 0.84]], Y), "#7D502B", 2.6, "#3E2410", 10, 4) + puntada(c, gr([[-53, 0.05], [58, 0.8]], Y), "#DFC292", 1.4, "4 4") + metal(c, -18 * r, 0.34 * Y, 5.2, ...ACERO);
+  o += parche(c, gr([[-22, 0.06], [22, 0.06], [4, 0.28]], Y), "#6E7B8C", 2.4, "#2B3642");
+  o += pliegues(c, Y, "#2C3947", [[-36, 0.32, -33, 0.5], [34, 0.32, 31, 0.5], [150, 0.3, 153, 0.52], [210, 0.3, 207, 0.52]]);
+  o += toque(c, gr([[-30, 0.14], [-28, 0.38]], Y), 5, "#8DA2BA", 0.45);
+  return o; };
+const casco = (cx: number, ky: number) => {
+  const ala = suave(qh(cx, ky, [[-0.68, -0.18], [-0.46, -0.25], [0, -0.27], [0.46, -0.25], [0.68, -0.18], [0.46, -0.12], [0, -0.10], [-0.46, -0.12]]), true, 0.8);
+  const domo = suave(qh(cx, ky, [[-0.44, -0.2], [-0.42, -0.44], [-0.22, -0.60], [0, -0.64], [0.22, -0.60], [0.42, -0.44], [0.44, -0.2], [0, -0.24]]), true, 0.8);
+  return tocado(ala, "#8F99A6", "#4D5662", pincel(qh(cx, ky, [[-0.5, -0.18], [-0.15, -0.14], [0.2, -0.14]]), 4, "#DCE2EA", 0.85)) +
+         tocado(domo, "#AEB7C4", "#596370", pincel(qh(cx, ky, [[-0.3, -0.34], [-0.18, -0.52], [0.06, -0.58]]), 8, "#F2F6FA", 0.95) +
+           trazo("M" + qh(cx, ky, [[0, -0.63], [0, -0.25]]).map((p) => f(p[0]) + " " + f(p[1])).join("L"), 0.018 * D, "#596370")); };
+export const guard: Personaje = {
+  nombre: "guard",
+  cabeza: { forma: bola("guard", 0.018, 0.92),
+    pinta: (c, cara) => pelo(c, gr([[-180, 0.6], [-100, 0.6], [-90, 0.14], [-80, -0.12], [-60, -0.24], [60, -0.24], [80, -0.12], [90, 0.14], [100, 0.6], [180, 0.6], [180, -0.7], [-180, -0.7]], D * 0.93), "#3E2F26", "#1E1510", "#72594A", [1, 10]) +
+      nuca(c, "#1E1510", "#72594A") + rasgos(c, cara, { yOjos: -0.04, yBoca: 0.17, semilla: "guard" }),
+    encima: (c, giro) => casco(0.03 * D * Math.sin(-giro), 0.93) },
+  torso: { forma: judia(guardT, "guard"), base: "#4A5B6E", pinta: guardTorso, sombra: "#18222C", brillo: "#DCEAF8" },
+  piernas: 1.14, brazos: 0.92, arqueo: 0.0,
+};
+
+export const TODOS: Record<string, Personaje> = { herrero, cura, rico, poderoso, herrera, viejo, vecino, mozo, campesina, molinero, monaguillo, merchant, collector, guard };

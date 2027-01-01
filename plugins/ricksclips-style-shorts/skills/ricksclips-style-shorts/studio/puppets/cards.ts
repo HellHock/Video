@@ -7,7 +7,7 @@ import { g } from "./engine";
 import { figura, Pose } from "./figure";
 import { TODOS } from "./cast";
 import { BASE } from "./poses";
-const W = 600, H = 930, X0 = 300, Y0 = 900, ALTO: Record<string, number> = { herrero: 4096, cura: 4096, rico: 4096, vecino: 2048, viejo: 2048 };
+const W = 600, H = 930, X0 = 300, Y0 = 900, ALTO: Record<string, number> = { herrero: 4096, cura: 4096, rico: 4096, vecino: 2048, viejo: 2048, merchant: 4096, collector: 4096, guard: 4096 };
 const SOLO = process.argv.slice(2);
 for (const n of Object.keys(ALTO).filter((q) => !SOLO.length || SOLO.includes(q))) { const K = ALTO[n] / H, w = Math.round(W * K), sol = process.env.SOL ? { sol: +process.env.SOL } : {};
   const dib = (manos?: "sin" | "solo") => figura(TODOS[n], { ...BASE[n], ...sol, manos } as Pose);

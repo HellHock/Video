@@ -157,6 +157,50 @@ def video(folder, frames, dest):
     print("video: " + dest)
 
 
+# ---------------------------------------------------------------- The Rice Jar Bet (custom short)
+def rice_jar(o):
+    ok, b, n = check(quiet=True)
+    if not ok: raise SystemExit(2)
+    w = o["work"]; r = Run(w, b, n); RJ = HERE + "/rice_jar"; ACT = "rice_jar_acting"; t0 = time.time()
+    nf = 1230 if o.get("full") else 126
+    r.env["RICE_NF"] = str(nf)
+    first = STEPS.index(o["from"]) if o.get("from") else 0; only = o.get("only")
+    def want(step, done):
+        if only: return step == only
+        if o.get("from"): return STEPS.index(step) >= first
+        return not done
+    if o.get("world_only"):
+        still = o["out"] + "/world_only.png"
+        r.bl("world", RJ + "/world_rice_jar.py", factory=True, args=["still=" + still, "res=" + o["res"], "spp=%d" % o["samples"], "device=" + o["device"]] + o["extra"], show=r"^RICE_JAR_WORLD")
+        print("world still: " + still); return
+    if want("world", os.path.exists(w + "/rice_jar_world.blend")):
+        r.bl("world", RJ + "/world_rice_jar.py", factory=True, args=o["extra"], show=r"^RICE_JAR_WORLD")
+    cur_nf = json.load(open(w + "/cards/%s/accion.json" % ACT, encoding="utf8"))["fotogramas"] if os.path.exists(w + "/cards/%s/accion.json" % ACT) else 0
+    if want("cards", cur_nf >= nf and len(glob.glob(w + "/cards/%s/*_cuerpo_*.png" % ACT)) >= 3 * nf):
+        ensure_puppet_tools(r)
+        make_cards(r, "cards", RJ + "/acting/rice_jar_acting.ts", w + "/cards/" + ACT)
+    if want("shot", os.path.exists(w + "/rice_jar_shot.blend") and cur_nf >= nf):
+        r.bl("shot", RJ + "/shot_rice_jar.py", blend=w + "/rice_jar_world.blend", args=["ACCION=" + ACT] + o["extra"], show=r"^RICE_JAR_SHOT")
+    if want("render", False):
+        r.bl("render", RJ + "/shot_rice_jar.py", blend=w + "/rice_jar_world.blend", args=["ACCION=" + ACT, "render=" + o["frames"], "res=" + o["res"], "dir=" + o["out"], "spp=%d" % o["samples"], "device=" + o["device"]] + o["extra"], show=r"^RICE_JAR")
+        if o.get("video"):
+            dest = o["out"] + "/rice_jar.mp4"
+            repo_root = os.path.abspath(HERE + "/../../../..")
+            voice = next((p for p in (repo_root + "/projects/rice-jar-bet/voice.mp3", repo_root + "/projects/rice-jar-bet/voice.wav") if os.path.exists(p)), None)
+            fl = frames_list(o["frames"])
+            ff = shutil.which("ffmpeg")
+            if ff:
+                cmd = [ff, "-v", "error", "-y", "-framerate", "30", "-start_number", str(fl[0]), "-i", o["out"] + "/f_%04d.png"]
+                if voice: cmd += ["-i", voice, "-c:a", "aac", "-shortest"]
+                cmd += ["-vf", "format=yuv420p", "-c:v", "libx264", "-crf", "14", dest]
+                subprocess.run(cmd, stdin=subprocess.DEVNULL)
+                print("video: " + dest + (" (with audio: " + os.path.basename(voice) + ")" if voice else " (silent — add projects/rice-jar-bet/voice.mp3 for audio)"))
+            else:
+                print("ffmpeg not found: frames are in " + o["out"])
+    print("steps: " + "  ".join("%s %.0f s" % t for t in r.times) + "   total %.0f s" % (time.time() - t0))
+    print("pictures: " + o["out"])
+
+
 # ---------------------------------------------------------------- the blank stage
 def blank(o):
     ok, b, n = check(quiet=True)
@@ -175,11 +219,12 @@ def main():
     def opt(k, d=None): return a[a.index("--" + k) + 1] if "--" + k in a else d
     o["work"] = os.path.abspath(opt("work", os.environ.get("STUDIO_WORK") or "studio_work")).replace(os.sep, "/"); os.makedirs(o["work"], exist_ok=True)
     o["out"] = os.path.abspath(opt("out", o["work"] + "/out")).replace(os.sep, "/"); o["frames"] = opt("frames", "0,42,100"); o["res"] = opt("res", "540x960")
-    o["samples"] = int(opt("samples", 48)); o["device"] = opt("device", "auto"); o["from"] = opt("from"); o["only"] = opt("only"); o["video"] = "--video" in a; o["cast"] = opt("cast", "herrero,cura,rico")
+    o["samples"] = int(opt("samples", 48)); o["device"] = opt("device", "auto"); o["from"] = opt("from"); o["only"] = opt("only"); o["video"] = "--video" in a; o["world_only"] = "--world-only" in a; o["full"] = "--full" in a; o["cast"] = opt("cast", "herrero,cura,rico")
     for k in ("from", "only"):
         if o[k] and o[k] not in STEPS: raise SystemExit("--%s must be one of: %s" % (k, ", ".join(STEPS)))
     if what == "check": raise SystemExit(0 if check()[0] else 2)
     elif what == "forge": forge(o)
+    elif what == "rice_jar": rice_jar(o)
     elif what == "blank": blank(o)
     else: raise SystemExit("unknown command %r. Try: python studio.py --help" % what)
 
