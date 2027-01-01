@@ -258,19 +258,56 @@ for k_ in range(10):
     )
 mri.objeto("mercado_ristra", C_MUNDO, pg.M_("liso"))
 
-# Barrel & wooden crate beside stall
+# 16-stave cooper's barrel with bowed wooden staves, recessed plank lid, hammered-iron hoops & rivets
+BX, BY = 2.15, -1.65
 mbar = pg.Malla()
-mbar.torno(
-    T((2.15, -1.65, 0.0)),
-    [(0.24, 0.0), (0.28, 0.20), (0.30, 0.44), (0.28, 0.68), (0.24, 0.84)],
-    srgb(142, 92, 56),
-    n=20,
-    luz=0.28,
-    deg=0.14,
-)
-for hz in (0.14, 0.42, 0.70):
-    mbar.torno(T((2.15, -1.65, hz)), [(0.296, 0.0), (0.308, 0.012), (0.308, 0.042), (0.296, 0.052)], PAL["hierro"], n=20, tapas=(False, False))
-mbar.objeto("barril_mercado", C_MUNDO, pg.M_("madera"))
+mhoop = pg.Malla()
+rbar = random.Random(63)
+def _barrel_r(z):
+    u = z / 0.84
+    return 0.235 + 0.072 * math.sin(math.pi * u)
+
+n_staves = 16
+tier_z = [0.0, 0.28, 0.56, 0.84]
+for i in range(n_staves):
+    ang = (2.0 * math.pi * i) / n_staves
+    scol = pg.varia(PAL["tabla"], rbar, 0.09, 0.015, 0.08)
+    for t0, t1 in zip(tier_z, tier_z[1:]):
+        r0, r1 = _barrel_r(t0), _barrel_r(t1)
+        rm = 0.5 * (r0 + r1)
+        zm = 0.5 * (t0 + t1)
+        seg_h = math.hypot(r1 - r0, t1 - t0) + 0.012
+        tilt = math.atan2(r0 - r1, t1 - t0)
+        stave_w = (2.0 * math.pi * rm / n_staves) - 0.008
+        M_st = T((BX + rm * math.cos(ang), BY + rm * math.sin(ang), zm)) @ R(ang, "Z") @ R(tilt, "Y")
+        mbar.caja(M_st, (0.042, stave_w, seg_h), scol, bisel=0.006, deg=0.05, canto=0.35, rnd=rbar)
+# Recessed wooden plank lid
+for pk in range(-2, 3):
+    mbar.caja(T((BX + pk * 0.085, BY, 0.78)), (0.080, 0.42, 0.032), pg.varia(PAL["tabla"], rbar, 0.07), bisel=0.005, rnd=rbar)
+mbar.objeto("barril_mercado", C_MUNDO, pg.M_("madera"), "codigo:rice_jar_world", "mundo")
+
+# 3 hammered-iron hoops with small rivets
+for hz in (0.12, 0.42, 0.72):
+    rh = _barrel_r(hz) + 0.022
+    mhoop.torno(
+        T((BX, BY, hz)),
+        [(rh - 0.006, -0.024), (rh + 0.006, -0.018), (rh + 0.006, 0.018), (rh - 0.006, 0.024)],
+        srgb(66, 62, 66),
+        n=28,
+        luz=0.34,
+        tapas=(False, False),
+    )
+    for ri in range(8):
+        ra = (2.0 * math.pi * ri) / 8.0 + hz * 2.0
+        mhoop.torno(
+            T((BX + (rh + 0.008) * math.cos(ra), BY + (rh + 0.008) * math.sin(ra), hz)) @ R(ra, "Z") @ R(math.pi / 2, "Y"),
+            [(0.011, 0.0), (0.009, 0.008), (0.0, 0.011)],
+            srgb(112, 108, 114),
+            n=8,
+            luz=0.4,
+            tapas=(False, False),
+        )
+mhoop.objeto("barril_aros", C_MUNDO, pg.M_("metal"), "codigo:rice_jar_world", "mundo")
 
 mcra = pg.Malla()
 rcr = random.Random(41)
@@ -338,40 +375,118 @@ vb_.visible_shadow = False
 vb_.visible_glossy = False
 vb_.visible_diffuse = False
 
-# --- Tied burlap grain sacks (with rope neck collars) ---
-m_sacks = pg.Malla()
-m_ropes = pg.Malla()
-sacks_spec = [
-    ((-1.42, -2.55, 0.0), 0.31, 0.58, srgb(184, 146, 94)),
-    ((-1.02, -2.36, 0.0), 0.27, 0.50, srgb(168, 132, 86)),
-    ((-1.24, -2.44, 0.44), 0.25, 0.44, srgb(194, 158, 108)),
-    ((1.88, -2.32, 0.0), 0.30, 0.56, srgb(176, 138, 92)),
+# --- Organic slumped burlap grain sacks (bmesh cloth folds + double hemp ropes + 1 open rice sack) ---
+from mathutils import noise as _noise
+
+def _make_sack(name, pos, rad, h, col, seed, open_top=False):
+    bm = bmesh.new()
+    segs, rings = 28, 14
+    rnd_s = random.Random(seed)
+    lean_x = rnd_s.uniform(-0.045, 0.045)
+    lean_y = rnd_s.uniform(-0.035, 0.035)
+    n_folds = rnd_s.randint(6, 9)
+    phase = rnd_s.uniform(0.0, 6.28)
+    grid = []
+    for j in range(rings + 1):
+        u = j / rings
+        z = h * (u if not open_top else u * 0.80)
+        if not open_top:
+            if u < 0.12:
+                br = rad * (0.76 + 0.30 * math.sin((u / 0.12) * math.pi * 0.5))
+            elif u < 0.68:
+                t = (u - 0.12) / 0.56
+                br = rad * (1.06 - 0.24 * t - 0.18 * (t ** 2.2))
+            elif u < 0.84:
+                t = (u - 0.68) / 0.16
+                br = rad * (0.64 - 0.42 * math.sin(t * math.pi * 0.5))
+            else:
+                t = (u - 0.84) / 0.16
+                br = rad * (0.22 + 0.26 * (t ** 0.85))
+        else:
+            if u < 0.14:
+                br = rad * (0.78 + 0.30 * math.sin((u / 0.14) * math.pi * 0.5))
+            elif u < 0.84:
+                t = (u - 0.14) / 0.70
+                br = rad * (1.08 - 0.22 * t)
+            else:
+                t = (u - 0.84) / 0.16
+                br = rad * (0.86 + 0.11 * math.sin(t * math.pi))
+        row = []
+        for i in range(segs):
+            a = (2.0 * math.pi * i) / segs
+            # Cloth pleating near neck & gentle heavy slump at belly
+            pleat_amt = (0.17 if not open_top else 0.06) * max(0.0, (u - 0.52) / 0.48)
+            pleat = 1.0 + pleat_amt * math.sin(n_folds * a + phase)
+            slump = 1.0 + 0.09 * math.sin(2.0 * a + phase * 0.7) * (1.0 - u)
+            lump = 0.032 * rad * _noise.noise(Vector((math.cos(a) * 1.8 + seed, math.sin(a) * 1.8, u * 3.1)))
+            rr = max(0.03, br * pleat * slump + lump)
+            sx = pos[0] + rr * math.cos(a) + lean_x * (u ** 1.3)
+            sy = pos[1] + rr * math.sin(a) + lean_y * (u ** 1.3)
+            sz = pos[2] + z + (0.018 * math.sin(3.0 * a + phase) if u > 0.82 else 0.0)
+            row.append(bm.verts.new((sx, sy, max(pos[2], sz))))
+        grid.append(row)
+    for j in range(rings):
+        for i in range(segs):
+            ni = (i + 1) % segs
+            bm.faces.new((grid[j][i], grid[j][ni], grid[j + 1][ni], grid[j + 1][i])).smooth = True
+    # Cap bottom
+    bm.faces.new(grid[0][::-1])
+    if not open_top:
+        bm.faces.new(grid[-1])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    # Vertex colour attribute with warm-to-dark gravity shading
+    at = me.color_attributes.new("col", "FLOAT_COLOR", "CORNER")
+    cols = []
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            v = me.vertices[me.loops[li].vertex_index].co
+            uu = min(1.0, max(0.0, (v.z - pos[2]) / max(0.1, h)))
+            g_k = 0.74 + 0.34 * uu
+            cols.extend((col[0] * g_k, col[1] * g_k, col[2] * g_k, 1.0))
+    at.data.foreach_set("color", cols)
+    me.materials.append(pg.mat_pintado("arpillera_v2", rug=0.94, espec=0.06, punteado=(26.0, 0.22), veta=(8.0, 8.0, 0.16)))
+    ob = bpy.data.objects.new(name, me)
+    C_MUNDO.objects.link(ob)
+    marca(ob, "codigo:rice_jar_world", "mundo")
+    return ob
+
+sacks_objs = [
+    _make_sack("saco_grano_0", (-1.48, -2.56, 0.0), 0.31, 0.60, srgb(188, 148, 94), 101),
+    _make_sack("saco_grano_1", (-0.98, -2.42, 0.0), 0.27, 0.50, srgb(174, 136, 86), 202, open_top=True),
+    _make_sack("saco_grano_2", (-1.28, -2.46, 0.44), 0.25, 0.46, srgb(198, 160, 108), 303),
+    _make_sack("saco_grano_3", (1.90, -2.30, 0.0), 0.30, 0.58, srgb(180, 142, 92), 404),
 ]
-for pos, rad, h, col in sacks_spec:
-    m_sacks.torno(
-        T(pos),
-        [
-            (rad * 0.88, 0.0),
-            (rad * 1.04, h * 0.24),
-            (rad * 0.96, h * 0.56),
-            (rad * 0.50, h * 0.80),
-            (rad * 0.22, h * 0.88),
-            (rad * 0.38, h),
-        ],
-        col,
-        n=20,
-        luz=0.28,
-        deg=0.16,
-    )
-    m_ropes.torno(
-        T((pos[0], pos[1], pos[2] + h * 0.84)),
-        [(rad * 0.24, 0.0), (rad * 0.28, 0.015), (rad * 0.28, 0.045), (rad * 0.24, 0.06)],
-        srgb(112, 78, 42),
-        n=16,
-        tapas=(False, False),
-    )
-m_sacks.objeto("sacos_grano", C_MUNDO, pg.mat_pintado("arpillera", rug=0.92, espec=0.08, punteado=(22.0, 0.16)), "codigo:rice_jar_world", "mundo")
+
+# Double-coil twisted hemp ropes on the tied sacks
+m_ropes = pg.Malla()
+for pos, rad, h in (
+    ((-1.48, -2.56, 0.0), 0.31, 0.60),
+    ((-1.28, -2.46, 0.44), 0.25, 0.46),
+    ((1.90, -2.30, 0.0), 0.30, 0.58),
+):
+    for rz_off in (0.0, 0.022):
+        m_ropes.torno(
+            T((pos[0], pos[1], pos[2] + h * 0.81 + rz_off)),
+            [(rad * 0.23, 0.0), (rad * 0.27, 0.012), (rad * 0.27, 0.024), (rad * 0.23, 0.032)],
+            srgb(108, 72, 38),
+            n=20,
+            tapas=(False, False),
+        )
 m_ropes.objeto("sacos_cuerdas", C_MUNDO, pg.M_("madera"), "codigo:rice_jar_world", "mundo")
+
+# Bright dry rice peeking inside the open front-left grain sack!
+m_sack_rice = pg.Malla()
+m_sack_rice.torno(
+    T((-0.98, -2.42, 0.34)),
+    [(0.21, 0.0), (0.20, 0.03), (0.14, 0.068), (0.06, 0.088), (0.008, 0.095)],
+    srgb(249, 243, 224),
+    n=20,
+    luz=0.22,
+    tapas=(False, True),
+)
+m_sack_rice.objeto("saco_arroz_abierto", C_MUNDO, pg.mat_pintado("arroz_saco", rug=0.88, espec=0.12, punteado=(34.0, 0.16)), "codigo:rice_jar_world", "mundo")
 
 # --- Rustic medieval wooden market table (top at z = 0.72 m so aprons & coats show!) ---
 TABLE_X, TABLE_Y, TABLE_Z = 0.0, -4.18, 0.72
@@ -412,72 +527,132 @@ for lx in (-TABLE_W * 0.5 + 0.015, TABLE_W * 0.5 - 0.015):
         m_ir.caja(T((TABLE_X + lx, TABLE_Y + ly, TABLE_Z - 0.032)), (0.042, 0.042, 0.068), PAL["hierro"], bisel=0.005)
 m_ir.objeto("mesa_herrajes", C_OBJ, pg.M_("metal"), "codigo:rice_jar_world", "objeto")
 
-# --- Hero 40-lb terracotta clay rice jar (base flush on table at z = 0.72 m) ---
+# --- Hero 40-lb wheel-thrown terracotta clay rice jar (ribbed profile, rolled rim, glazed band & 2 ear handles) ---
 JAR_X, JAR_Y, JAR_Z = -0.02, TABLE_Y, TABLE_Z
 m_jar = pg.Malla()
-clay_main = srgb(196, 98, 54)
+clay_main = srgb(202, 102, 54)
 m_jar.torno(
     T((0.0, 0.0, 0.0)),
     [
-        (0.140, 0.0),
-        (0.165, 0.035),
-        (0.225, 0.135),
-        (0.242, 0.245),
-        (0.205, 0.355),
-        (0.142, 0.425),
-        (0.168, 0.472),
-        (0.162, 0.498),
-        (0.136, 0.498),
-        (0.128, 0.440),
+        (0.138, 0.0),
+        (0.152, 0.018),
+        (0.146, 0.032),
+        (0.184, 0.080),
+        (0.218, 0.140),
+        (0.226, 0.156),  # potter's rib
+        (0.228, 0.172),
+        (0.246, 0.240),
+        (0.242, 0.256),  # potter's rib
+        (0.238, 0.295),
+        (0.204, 0.358),
+        (0.166, 0.398),
+        (0.140, 0.428),
+        (0.148, 0.448),
+        (0.176, 0.478),  # thick rolled lip
+        (0.178, 0.498),
+        (0.158, 0.514),
+        (0.136, 0.506),
+        (0.128, 0.445),
     ],
     clay_main,
-    n=36,
-    luz=0.34,
-    deg=0.16,
+    n=44,
+    luz=0.38,
+    deg=0.18,
     tapas=(True, False),
 )
-# Decorative dark glazed neck band & shoulder lip
+# Dark chestnut glazed shoulder band + cream decorative slip dots
 m_jar.torno(
-    T((0.0, 0.0, 0.26)),
-    [(0.242, 0.0), (0.250, 0.015), (0.250, 0.036), (0.242, 0.048)],
-    srgb(112, 46, 28),
-    n=36,
-    luz=0.32,
+    T((0.0, 0.0, 0.268)),
+    [(0.241, 0.0), (0.249, 0.012), (0.246, 0.032), (0.238, 0.044)],
+    srgb(104, 42, 24),
+    n=44,
+    luz=0.35,
     tapas=(False, False),
 )
+for di in range(18):
+    da = (2.0 * math.pi * di) / 18.0
+    m_jar.torno(
+        T((0.249 * math.cos(da), 0.249 * math.sin(da), 0.290)) @ R(da, "Z") @ R(math.pi / 2, "Y"),
+        [(0.011, 0.0), (0.010, 0.006), (0.0, 0.010)],
+        srgb(236, 206, 152),
+        n=8,
+        luz=0.30,
+        tapas=(False, False),
+    )
+# Two sculpted curved clay ear-handles on left & right shoulders
+for side in (-1.0, 1.0):
+    pts = [
+        (side * 0.175, 0.390),
+        (side * 0.252, 0.382),
+        (side * 0.280, 0.335),
+        (side * 0.268, 0.282),
+        (side * 0.228, 0.258),
+    ]
+    for p0, p1 in zip(pts, pts[1:]):
+        mx, mz = 0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1])
+        seg_l = math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.018
+        ang_h = math.atan2(p1[0] - p0[0], p1[1] - p0[1])
+        m_jar.caja(T((mx, 0.0, mz)) @ R(ang_h, "Y"), (0.036, 0.046, seg_l), srgb(168, 76, 40), bisel=0.012, seg=2, canto=0.4)
+
 JAR = m_jar.objeto(
     "jarra_arroz",
     C_OBJ,
-    pg.mat_pintado("arcilla_pintada", rug=0.50, espec=0.32, punteado=(18.0, 0.16), deg_z=0.18, canto=0.35),
+    pg.mat_pintado("arcilla_pintada", rug=0.46, espec=0.38, punteado=(20.0, 0.18), deg_z=0.22, canto=0.38),
     "codigo:rice_jar_prop",
     "objeto",
 )
 JAR.location = (JAR_X, JAR_Y, JAR_Z)
 
-# High bright mound of dry white rice clearly peaking above the rim
+# Bumpy, organic white dry-rice mound + visible rice grain clusters peaking above the rim
 m_rice = pg.Malla()
 m_rice.torno(
-    T((0.0, 0.0, 0.425)),
+    T((0.0, 0.0, 0.432)),
     [
-        (0.134, 0.0),
-        (0.136, 0.042),
-        (0.108, 0.082),
-        (0.062, 0.112),
-        (0.008, 0.124),
+        (0.136, 0.0),
+        (0.138, 0.046),
+        (0.112, 0.088),
+        (0.064, 0.118),
+        (0.008, 0.130),
     ],
-    srgb(249, 243, 224),
-    n=28,
-    luz=0.22,
+    srgb(250, 244, 224),
+    n=32,
+    luz=0.26,
     tapas=(False, True),
 )
+rrg = random.Random(88)
+for _ in range(28):
+    ang = rrg.uniform(0.0, 6.283)
+    rad = rrg.uniform(0.025, 0.125)
+    gz = 0.556 - rad * 0.65 + rrg.uniform(-0.004, 0.008)
+    m_rice.torno(
+        T((rad * math.cos(ang), rad * math.sin(ang), gz)) @ R(rrg.uniform(0, 3.14), "X") @ R(rrg.uniform(0, 3.14), "Z"),
+        [(0.0, -0.014), (0.008, -0.006), (0.009, 0.006), (0.0, 0.014)],
+        srgb(252, 246, 228),
+        n=6,
+        luz=0.2,
+    )
 RICE = m_rice.objeto(
     "arroz_tapa",
     C_OBJ,
-    pg.mat_pintado("arroz_pintado", rug=0.86, espec=0.14, punteado=(34.0, 0.16)),
+    pg.mat_pintado("arroz_pintado", rug=0.86, espec=0.14, punteado=(42.0, 0.18)),
     "codigo:rice_jar_prop",
     "objeto",
 )
 RICE.parent = JAR
+
+# A few scattered grains of rice resting on the wooden table next to the jar
+m_sc = pg.Malla()
+rsc = random.Random(99)
+for _ in range(14):
+    sx = JAR_X + rsc.uniform(-0.28, 0.24)
+    sy = JAR_Y + rsc.uniform(-0.24, -0.14)
+    m_sc.torno(
+        T((sx, sy, TABLE_Z + 0.006)) @ R(math.pi / 2, "X") @ R(rsc.uniform(0, 3.14), "Z"),
+        [(0.0, -0.012), (0.006, -0.005), (0.006, 0.005), (0.0, 0.012)],
+        srgb(250, 244, 224),
+        n=6,
+    )
+m_sc.objeto("arroz_suelto", C_OBJ, pg.mat_pintado("arroz_suelto_m", rug=0.84, espec=0.14), "codigo:rice_jar_prop", "objeto")
 
 # --- Rustic carved wooden spoon (origin at bottom of bowl; extends +Z to 0.66 m) ---
 m_sp = pg.Malla()
@@ -535,16 +710,17 @@ SPEAR.location = (SPEAR_X, SPEAR_Y, 0.0)
 # --- Finishing pass (exactly like world_forge.py!): partial wall sun, brush variation, sunbeams, 3D ink lines ---
 pg.sol_parcial(C_LUZ, "sol_pared", par("paz", 150.0), par("pel", 33.0), par("psol", 1.75), PARED, color=(1.0, 0.80, 0.56), angulo=0.5)
 pg.pincel(
-    [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("mercado_yeso", "mercado_vigas", "mercado_zocalo", "mesa_madera", "barril_mercado", "caja_mercado", "valla_baja", "tapia_mercado"))],
-    mancha=(1.3, 0.11),
-    union=(0.14, 0.16),
+    [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(("mercado_yeso", "mercado_vigas", "mercado_zocalo", "mesa_madera", "barril_mercado", "caja_mercado", "valla_baja", "tapia_mercado", "jarra_arroz", "saco_grano_"))],
+    mancha=(1.3, 0.13),
+    union=(0.14, 0.17),
 )
 pg.rayos_sol(C_FX, AL_SOL, CAM_REF, (1.1, -2.0, 0.0), n=3, intensidad=par("rayos", 0.13), velo=par("velo", 0.015), ancho=(1.3, 2.2), largo=7.8, sep=1.9, inclina=2.2)
 
 if par("linea", 1.6) > 0:
     kl_ = par("linea", 1.6)
     pg.linea([o for o in bpy.data.objects if o.name in ("mercado_tejado_rollo", "mercado_rollo_teja", "mercado_alero_canto")], grosor=0.011 * kl_, nombre="pg_linea_silueta")
-    pg.linea([o for o in bpy.data.objects if o.name in ("mercado_vigas", "casa_lejana_vigas", "mesa_madera")], grosor=0.007 * kl_, intensidad=0.82, nombre="pg_linea_dentro")
+    pg.linea([o for o in bpy.data.objects if o.name in ("mercado_vigas", "casa_lejana_vigas", "mesa_madera", "barril_mercado")], grosor=0.007 * kl_, intensidad=0.82, nombre="pg_linea_dentro")
+    pg.linea([JAR, SPOON] + sacks_objs, grosor=0.0046 * kl_, intensidad=0.78, nombre="pg_linea_hero")
     vg_, ye_ = bpy.data.objects["mercado_vigas"], bpy.data.objects["mercado_yeso"]
     bbv_ = [vg_.matrix_world @ Vector(c) for c in vg_.bound_box]
     bby_ = [ye_.matrix_world @ Vector(c) for c in ye_.bound_box]
