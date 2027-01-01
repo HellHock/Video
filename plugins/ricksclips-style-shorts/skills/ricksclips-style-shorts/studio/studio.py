@@ -179,7 +179,7 @@ def rice_jar(o):
     if want("cards", cur_nf >= nf and len(glob.glob(w + "/cards/%s/*_cuerpo_*.png" % ACT)) >= 3 * nf):
         ensure_puppet_tools(r)
         make_cards(r, "cards", RJ + "/acting/rice_jar_acting.ts", w + "/cards/" + ACT)
-    if want("shot", os.path.exists(w + "/rice_jar_shot.blend") and cur_nf >= nf):
+    if only == "shot":
         r.bl("shot", RJ + "/shot_rice_jar.py", blend=w + "/rice_jar_world.blend", args=["ACCION=" + ACT] + o["extra"], show=r"^RICE_JAR_SHOT")
     if want("render", False):
         r.bl("render", RJ + "/shot_rice_jar.py", blend=w + "/rice_jar_world.blend", args=["ACCION=" + ACT, "render=" + o["frames"], "res=" + o["res"], "dir=" + o["out"], "spp=%d" % o["samples"], "device=" + o["device"]] + o["extra"], show=r"^RICE_JAR")

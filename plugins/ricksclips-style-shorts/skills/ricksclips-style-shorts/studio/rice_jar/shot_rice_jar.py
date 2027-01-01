@@ -62,7 +62,7 @@ pos = json.load(open(sp.WORK + "/rice_jar_world_pos.json", encoding="utf-8"))
 NF = int(acc["fotogramas"])
 W, H = acc["ancho_px"], acc["alto_px"]
 CXP, SYP = acc["centro_x_px"], acc["suelo_y_px"]
-MPP = pos["mpp"] * (4096.0 / 930.0) / acc["px_por_unidad"]
+MPP = pos["mpp"] / acc["px_por_unidad"]
 
 sc.frame_start = 1
 sc.frame_end = NF
@@ -211,7 +211,7 @@ cam_tgt_keys = [
 cd = bpy.data.cameras.new("cam_rice")
 cd.sensor_fit = "HORIZONTAL"
 cd.sensor_width = 36.0
-cd.lens = 64.0
+cd.lens = 54.0
 cd.clip_start = 0.1
 cd.clip_end = 300.0
 cam = bpy.data.objects.new("cam_rice", cd)
